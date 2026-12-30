@@ -1,0 +1,43 @@
+name: Compilar Cyber Room Pro
+
+on: [push, workflow_dispatch]
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar ASIO SDK
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force thirdparty/asiosdk/common | Out-Null
+          try {
+            Invoke-WebRequest -Uri "https://www.steinberg.net/asiosdk" -OutFile "asiosdk.zip" -MaximumRedirection 10 -UseBasicParsing
+            Expand-Archive -Path "asiosdk.zip" -DestinationPath "thirdparty/asiosdk_raw" -Force
+          } catch {
+            Write-Host "Descarga directa de Steinberg fallo, usando mirror GitHub..."
+            if (Test-Path "thirdparty/asiosdk_raw") { Remove-Item -Recurse -Force "thirdparty/asiosdk_raw" }
+            git clone --depth 1 https://github.com/audiosdk/asio.git thirdparty/asiosdk_raw
+          }
+          $hdr = Get-ChildItem -Path "thirdparty/asiosdk_raw" -Recurse -Filter "iasiodrv.h" | Select-Object -First 1
+          if ($hdr) {
+            Copy-Item -Path (Join-Path $hdr.DirectoryName "*") -Destination "thirdparty/asiosdk/common" -Force
+            Write-Host "ASIO SDK listo en thirdparty/asiosdk/common"
+          } else {
+            Write-Host "Aviso: no se encontro iasiodrv.h, se compilara sin ASIO"
+          }
+      - name: Configurar
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+      - name: Compilar
+        run: cmake --build build --config Release --parallel
+      - name: Reunir archivos
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item -Recurse "build/CyberRoomPro_artefacts/Release/VST3/Cyber Room Pro.vst3" dist/
+          Copy-Item "build/CyberRoomProMeasure_artefacts/Release/Cyber Room Pro Measure.exe" dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CyberRoomPro-Windows
+          path: dist/
+          if-no-files-found: error
