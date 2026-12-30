@@ -1,0 +1,25 @@
+CYBER ROOM PRO - pasos
+
+SUBIR Y COMPILAR (repositorio nuevo e independiente)
+1. Extrae CyberRoomPro.zip.
+2. En github.com crea un repositorio nuevo llamado: CyberRoomPro
+3. "uploading an existing file": abre la carpeta CyberRoomPro, selecciona TODO lo que
+   tiene dentro (incluida la carpeta .github), arrastralo y pulsa Commit changes.
+4. Pestana Actions. Espera el check verde y descarga "CyberRoomPro-Windows".
+   Si Actions no muestra "Compilar Cyber Room Pro", la carpeta .github no subio:
+   Add file > Create new file, nombre .github/workflows/build.yml, pega el
+   contenido de ese archivo y guarda.
+
+INSTALAR (convive con tu Cyber Room original sin sobrescribirlo)
+- Copia "Cyber Room Pro.vst3" a C:\Program Files\Common Files\VST3\
+- En REAPER: re-scan y cargalo en Monitoring FX.
+- "Cyber Room Pro Measure.exe" se abre aparte, con REAPER cerrado.
+
+MEDIR CON ASIO Y RASTREADOR
+1. En Audio device type elige ASIO (o Windows Audio si no aparece).
+2. Activa +48V y baja los monitores.
+3. Pulsa PROBAR NIVEL para ajustar ganancia (-30 a -15 dBFS) y deten el ruido.
+4. Pulsa RASTREAR MICRO: pon el microfono en el Punto 1 y pulsa FIJAR CENTRO.
+5. Mueve el microfono siguiendo el icono en pantalla. Opcional: activa AUTO-MEDIR.
+6. Al pulsar MEDIR PUNTO tendras 5 segundos de cuenta regresiva para soltar el mouse.
+7. Al terminar los 9 puntos, revisa la vista previa L/R y pulsa GUARDAR PERFIL.
