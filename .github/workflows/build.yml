@@ -21,8 +21,26 @@ jobs:
           }
           $hdr = Get-ChildItem -Path "thirdparty/asiosdk_raw" -Recurse -Filter "iasiodrv.h" | Select-Object -First 1
           if ($hdr) {
-            Copy-Item -Path (Join-Path $hdr.DirectoryName "*") -Destination "thirdparty/asiosdk/common" -Force
-            Write-Host "ASIO SDK listo en thirdparty/asiosdk/common"
+            Copy-Item -Path (Join-Path $hdr.DirectoryName "*.h") -Destination "thirdparty/asiosdk/common" -Force
+            Get-ChildItem -Path "thirdparty/asiosdk_raw" -Recurse -Filter "asio*.h" | ForEach-Object {
+              Copy-Item -Path $_.FullName -Destination "thirdparty/asiosdk/common" -Force
+            }
+            Get-ChildItem -Path "thirdparty/asiosdk/common" -Filter "*.h" | ForEach-Object {
+              $lines = Get-Content $_.FullName
+              $out = foreach ($line in $lines) {
+                if ($line -match '^\s*#\s*(if|ifdef|ifndef|elif|undef)\b') {
+                  $line
+                } elseif ($line -match '^\s*(typedef|using|#\s*define)\b.*\bASIOInt32\b') {
+                  'typedef long ASIOInt32;'
+                } elseif ($line -match '^\s*(typedef|using|#\s*define)\b.*\bASIOUInt32\b') {
+                  'typedef unsigned long ASIOUInt32;'
+                } else {
+                  ($line -replace '\bASIOInt32\b', 'long') -replace '\bASIOUInt32\b', 'unsigned long'
+                }
+              }
+              Set-Content -Path $_.FullName -Value $out
+            }
+            Write-Host "ASIO SDK parchado correctamente en thirdparty/asiosdk/common"
           } else {
             Write-Host "Aviso: no se encontro iasiodrv.h, se compilara sin ASIO"
           }
