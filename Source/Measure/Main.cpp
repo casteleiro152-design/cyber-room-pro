@@ -771,7 +771,7 @@ private:
 
     // Estado del rastreador acustico
     std::vector<float> trackChirp, trackWorkL, trackWorkR, trackReadyL, trackReadyR;
-    juce::SpinLock trackBufLock;
+    juce::CriticalSection trackBufLock;
     size_t trackWindow = 0, trackPos = 0;
     bool micSignalOk = false, hasCenterRef = false, micInTargetZone = false;
     double lastDelayL = 0.0, lastDelayR = 0.0, refDelayL = 0.0, refDelayR = 0.0, liveDelayLRMs = 0.0;
